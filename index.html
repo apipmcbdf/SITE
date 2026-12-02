@@ -444,30 +444,47 @@
       cursor: pointer;
     }
 
-    .comunicado-imagem {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 64vh;
-      max-height: 64dvh;
-      object-fit: contain;
-      background: #0d263d;
-    }
-
     .comunicado-texto {
-      padding: 12px 16px 18px;
+      padding: 20px 16px 24px;
+      font-size: 1rem;
       line-height: 1.55;
     }
 
-    .comunicado-texto summary {
-      padding: 8px 0;
-      font-weight: 700;
-      color: var(--azul-principal);
-      cursor: pointer;
+    .comunicado-texto p + p {
+      margin-top: 12px;
     }
 
-    .comunicado-texto details p + p {
-      margin-top: 12px;
+    .comunicado-prazo {
+      padding: 12px 14px;
+      border-left: 4px solid var(--azul-principal);
+      background: #edf4fb;
+    }
+
+    .comunicado-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      max-width: 100%;
+      margin-top: 16px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: var(--azul-principal);
+      color: var(--branco);
+      text-align: center;
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    .comunicado-link:hover {
+      background: #00244d;
+      color: var(--branco);
+    }
+
+    .comunicado-link:focus-visible,
+    .comunicado-fechar:focus-visible {
+      outline: 3px solid #ce8500;
+      outline-offset: 3px;
     }
   </style>
 </head>
@@ -546,26 +563,17 @@
 <!-- Container para footer -->
 <div id="footer-container"></div>
 
-<dialog id="comunicado-fim-de-ano" class="comunicado" aria-labelledby="comunicado-titulo">
+<dialog id="comunicado-vpe" class="comunicado" aria-labelledby="comunicado-titulo">
   <div class="comunicado-topo">
-    <h2 id="comunicado-titulo">Comunicado de fim de ano</h2>
+    <h2 id="comunicado-titulo">Comunicado da AMFETADF sobre a VPE</h2>
     <form method="dialog">
       <button type="submit" class="comunicado-fechar" autofocus>Fechar</button>
     </form>
   </div>
-  <img class="comunicado-imagem" src="imagens/comunicado-fim-de-ano-2026.jpeg" width="2048" height="2048"
-    alt="Comunicado da APIPMCBDF sobre o atendimento de fim de ano. A versão em texto está abaixo.">
   <div class="comunicado-texto">
-    <p>Último dia de atendimento: <strong>11 de dezembro</strong>. Retorno: <strong>4 de janeiro de 2027</strong>.</p>
-    <details>
-      <summary>Ler o comunicado em texto</summary>
-      <p>Prezados associados e público em geral,</p>
-      <p>Informamos que as atividades de atendimento ao público deste ano serão encerradas no dia 11 de dezembro.</p>
-      <p>Este foi um período muito atípico, especialmente pelas datas de entrega de documentação para a VPE. Diante do intenso trabalho e dedicação de toda a equipe, optamos por essa data para que possamos organizar internamente nossos processos e, assim, atendê-los cada vez melhor.</p>
-      <p>Aproveitaremos o restante dos dias do ano para planejamento e organização interna.</p>
-      <p>Retornaremos o atendimento ao público no dia 04 de janeiro de 2027, prontos para um novo ciclo de luta e comprometimento!</p>
-      <p><strong>Neusa Teresinha Vargas Cordeiro Gomes</strong><br>Presidente</p>
-    </details>
+    <p>A AMFETADF, associação nacional da qual a APIPMCBDF faz parte, é a entidade que figura no processo coletivo da VPE em Brasília.</p>
+    <p class="comunicado-prazo">Segundo o comunicado, o prazo para ajuizar o pedido individual de pagamento dos atrasados é <strong><time datetime="2026-12-07">7 de dezembro de 2026</time> (segunda-feira)</strong>.</p>
+    <a class="comunicado-link" href="comunicado-amfetadf-vpe-2026-12-02.pdf" target="_blank" rel="noopener">Abrir comunicado completo (PDF)</a>
   </div>
 </dialog>
 
@@ -611,10 +619,10 @@
   }
 
   (function abrirComunicado() {
-    const comunicado = document.getElementById('comunicado-fim-de-ano');
+    const comunicado = document.getElementById('comunicado-vpe');
     if (typeof comunicado?.showModal !== 'function') return;
 
-    const chave = 'apipmcbdf-comunicado-fim-de-ano-2026';
+    const chave = 'apipmcbdf-comunicado-vpe-2026-12-02';
     try {
       if (sessionStorage.getItem(chave) === 'fechado') return;
     } catch {
