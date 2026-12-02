@@ -393,7 +393,7 @@
     }
 
     .comunicado {
-      width: min(720px, calc(100% - 24px));
+      width: min(864px, calc(100% - 24px));
       max-height: 92vh;
       max-height: 92dvh;
       margin: auto;
@@ -481,7 +481,71 @@
       color: var(--branco);
     }
 
+    .comunicado-acoes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 16px;
+    }
+
+    .comunicado-acoes .comunicado-link {
+      margin-top: 0;
+    }
+
+    .comunicado-ampliar {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: 2px solid var(--azul-principal);
+      border-radius: 8px;
+      background: var(--branco);
+      color: var(--azul-principal);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .comunicado-dica {
+      margin-top: 12px;
+    }
+
+    .comunicado-paginas {
+      overflow-x: auto;
+      padding: 12px 8px;
+      background: #edf4fb;
+    }
+
+    .comunicado-pagina {
+      margin: 0 auto 12px;
+      max-width: 800px;
+    }
+
+    .comunicado-pagina:last-child {
+      margin-bottom: 0;
+    }
+
+    .comunicado-paginas.ampliadas .comunicado-pagina {
+      width: 1120px;
+      max-width: none;
+    }
+
+    .comunicado-pagina figcaption {
+      margin-bottom: 4px;
+      padding: 2px 6px;
+      color: var(--azul-principal);
+      font-weight: 700;
+    }
+
+    .comunicado-pagina img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--branco);
+    }
+
     .comunicado-link:focus-visible,
+    .comunicado-ampliar:focus-visible,
+    .comunicado-paginas:focus-visible,
     .comunicado-fechar:focus-visible {
       outline: 3px solid #ce8500;
       outline-offset: 3px;
@@ -573,7 +637,29 @@
   <div class="comunicado-texto">
     <p>A AMFETADF, associação nacional da qual a APIPMCBDF faz parte, é a entidade que figura no processo coletivo da VPE em Brasília.</p>
     <p class="comunicado-prazo">Segundo o comunicado, o prazo para ajuizar o pedido individual de pagamento dos atrasados é <strong><time datetime="2026-12-07">7 de dezembro de 2026</time> (segunda-feira)</strong>.</p>
-    <a class="comunicado-link" href="comunicado-amfetadf-vpe-2026-12-02.pdf" target="_blank" rel="noopener">Abrir comunicado completo (PDF)</a>
+    <div class="comunicado-acoes">
+      <a class="comunicado-link" href="comunicado-amfetadf-vpe-2026-12-02.pdf" target="_blank" rel="noopener">Abrir PDF original</a>
+      <button type="button" id="comunicado-ampliar" class="comunicado-ampliar" aria-controls="comunicado-paginas" hidden>Ampliar páginas</button>
+    </div>
+    <p class="comunicado-dica">Role para ler as quatro páginas do comunicado.</p>
+  </div>
+  <div class="comunicado-paginas" id="comunicado-paginas" role="region" aria-label="Comunicado completo, quatro páginas" tabindex="0">
+    <figure class="comunicado-pagina">
+      <figcaption>Página 1 de 4</figcaption>
+      <img src="imagens/comunicado-amfetadf-vpe-2026-12-02-pagina-1.webp" width="1323" height="1871" decoding="async" alt="Resumo do comunicado, datas e orientações aos associados.">
+    </figure>
+    <figure class="comunicado-pagina">
+      <figcaption>Página 2 de 4</figcaption>
+      <img src="imagens/comunicado-amfetadf-vpe-2026-12-02-pagina-2.webp" width="1323" height="1871" loading="lazy" decoding="async" alt="Informações sobre o processo coletivo, a implantação da VPE e o prazo descrito para os atrasados.">
+    </figure>
+    <figure class="comunicado-pagina">
+      <figcaption>Página 3 de 4</figcaption>
+      <img src="imagens/comunicado-amfetadf-vpe-2026-12-02-pagina-3.webp" width="1323" height="1871" loading="lazy" decoding="async" alt="Informações sobre processos anteriores, documentos, herdeiros e contatos.">
+    </figure>
+    <figure class="comunicado-pagina">
+      <figcaption>Página 4 de 4</figcaption>
+      <img src="imagens/comunicado-amfetadf-vpe-2026-12-02-pagina-4.webp" width="1323" height="1871" loading="lazy" decoding="async" alt="Data do comunicado e identificação do presidente da AMFETADF.">
+    </figure>
   </div>
 </dialog>
 
@@ -622,7 +708,15 @@
     const comunicado = document.getElementById('comunicado-vpe');
     if (typeof comunicado?.showModal !== 'function') return;
 
-    const chave = 'apipmcbdf-comunicado-vpe-2026-12-02';
+    const ampliar = document.getElementById('comunicado-ampliar');
+    const paginas = document.getElementById('comunicado-paginas');
+    ampliar.hidden = false;
+    ampliar.addEventListener('click', () => {
+      const ampliadas = paginas.classList.toggle('ampliadas');
+      ampliar.textContent = ampliadas ? 'Reduzir páginas' : 'Ampliar páginas';
+    });
+
+    const chave = 'apipmcbdf-comunicado-vpe-2026-12-02-integral';
     try {
       if (sessionStorage.getItem(chave) === 'fechado') return;
     } catch {
