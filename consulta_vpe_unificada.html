@@ -71,6 +71,12 @@
     .resultado-beneficio { margin-top: 16px; padding: 16px; background: #ecf4fb; border-radius: 8px; }
     .resultado-beneficio h2 { margin: 0 0 10px; color: #003366; font-size: 1.2rem; }
     .resultado-beneficio p { margin: 0; }
+    .resultado-beneficio p + p { margin-top: 8px; }
+    .resultado-implantacao { border-left: 4px solid #003366; }
+    .resultado-implantacao .situacao-implantacao { font-size: 1.1rem; font-weight: 700; }
+    .resultado-implantacao details { margin-top: 12px; line-height: 1.5; }
+    .resultado-implantacao summary { color: #003366; cursor: pointer; font-weight: 700; }
+    .resultado-implantacao details p { margin-top: 6px; }
     .resultado-beneficio ul { margin: 0; padding: 0; list-style: none; }
     .resultado-beneficio li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
     .resultado-beneficio li + li { margin-top: 12px; }
@@ -106,7 +112,7 @@
   <div id="header-container"></div>
   <main>
     <h1>Consulta de processos</h1>
-    <p>Informe o CPF para consultar seus processos de VPE e Auxílio-Moradia.</p>
+    <p>Informe o CPF para consultar a listagem de implantação da VPE e os processos de atrasados da VPE e de Auxílio-Moradia.</p>
     <section class="consulta-card" aria-label="Consulta por CPF">
       <form id="consulta" method="post">
         <label for="cpf">CPF</label>
@@ -119,8 +125,16 @@
       </form>
       <div id="status-consulta" class="status-consulta" role="status"></div>
       <div id="resultado" aria-live="polite" hidden>
+        <section class="resultado-beneficio resultado-implantacao" aria-labelledby="titulo-resultado-implantacao">
+          <h2 id="titulo-resultado-implantacao">VPE — Implantação no contracheque</h2>
+          <div id="resultado-implantacao"></div>
+          <details>
+            <summary>Entenda a diferença entre implantação e atrasados</summary>
+            <p>A implantação é a inclusão da gratificação da VPE no contracheque. Os atrasados são os valores de períodos anteriores, pedidos em processo separado.</p>
+          </details>
+        </section>
         <section class="resultado-beneficio" aria-labelledby="titulo-resultado-vpe">
-          <h2 id="titulo-resultado-vpe">VPE</h2>
+          <h2 id="titulo-resultado-vpe">VPE — Valores atrasados</h2>
           <div id="resultado-vpe"></div>
         </section>
         <section class="resultado-beneficio" aria-labelledby="titulo-resultado-auxilio">
@@ -200,6 +214,9 @@
     const resultado = document.getElementById('resultado');
     const statusConsulta = document.getElementById('status-consulta');
     const orientacao = document.getElementById('orientacao-trf1');
+    const implantacao = document.getElementById('resultado-implantacao');
+    const colecaoImplantacao = 'CONSULTA_VPE_IMPLANTACAO';
+    const ordensListagem = new Map([['PRIMEIRA', '1ª'], ['SEGUNDA', '2ª']]);
     const beneficios = [
       { colecao: 'CONSULTA_VPE_NUMEROS', painel: document.getElementById('resultado-vpe') },
       { colecao: 'CONSULTA_AUX_MORADIA_NUMEROS', painel: document.getElementById('resultado-auxilio') }
@@ -217,16 +234,38 @@
       return true;
     }
 
-    async function localizarProcessos(colecao, cpf) {
+    async function localizarRegistro(colecao, cpf) {
       const registro = await getDocFromServer(doc(banco, colecao, cpf));
-      const numeros = registro.data()?.processos;
-      return Array.isArray(numeros) ? [...new Set(numeros.filter(
-        (numero) => typeof numero === 'string' && formatoCNJ.test(numero)
-      ))] : [];
+      return registro.data();
     }
 
-    function mostrarResultado(painel, consulta) {
-      if (consulta.status === 'rejected' || !consulta.value.length) {
+    function mostrarImplantacao(consulta) {
+      const mensagem = document.createElement('p');
+      if (consulta.status === 'rejected') {
+        mensagem.textContent = 'Não foi possível consultar a listagem agora. Tente novamente em instantes.';
+      } else if (consulta.value === undefined) {
+        mensagem.textContent = 'CPF não localizado nas listagens disponíveis. Para conferir seu caso, fale com a APIPMCBDF.';
+      } else {
+        const ordem = ordensListagem.get(consulta.value?.listagem);
+        if (ordem) {
+          mensagem.className = 'situacao-implantacao';
+          mensagem.textContent = `Seu CPF consta na ${ordem} listagem de implantação.`;
+          const orientacao = document.createElement('p');
+          orientacao.textContent = 'Confira no seu contracheque se a gratificação já foi incluída.';
+          implantacao.replaceChildren(mensagem, orientacao);
+          return;
+        }
+        mensagem.textContent = 'Não foi possível identificar a listagem. Para conferir seu caso, fale com a APIPMCBDF.';
+      }
+      implantacao.replaceChildren(mensagem);
+    }
+
+    function mostrarProcessos(painel, consulta) {
+      const numeros = consulta.value?.processos;
+      const validos = Array.isArray(numeros) ? [...new Set(numeros.filter(
+        (numero) => typeof numero === 'string' && formatoCNJ.test(numero)
+      ))] : [];
+      if (consulta.status === 'rejected' || !validos.length) {
         const aviso = document.createElement('p');
         aviso.textContent = consulta.status === 'rejected'
           ? 'Não foi possível consultar agora. Tente novamente em instantes.'
@@ -236,7 +275,7 @@
       }
 
       const lista = document.createElement('ul');
-      for (const numero of consulta.value) {
+      for (const numero of validos) {
         const item = document.createElement('li');
         const texto = document.createElement('span');
         texto.className = 'numero-processo';
@@ -278,10 +317,12 @@
       consultar.disabled = true;
       statusConsulta.textContent = 'Consultando…';
       try {
-        const consultas = await Promise.allSettled(
-          beneficios.map(({colecao}) => localizarProcessos(colecao, cpf))
-        );
-        const encontrou = beneficios.map(({painel}, i) => mostrarResultado(painel, consultas[i]));
+        const [consultaImplantacao, ...consultasProcessos] = await Promise.allSettled([
+          localizarRegistro(colecaoImplantacao, cpf),
+          ...beneficios.map(({colecao}) => localizarRegistro(colecao, cpf))
+        ]);
+        mostrarImplantacao(consultaImplantacao);
+        const encontrou = beneficios.map(({painel}, i) => mostrarProcessos(painel, consultasProcessos[i]));
         statusConsulta.textContent = '';
         resultado.hidden = false;
         orientacao.hidden = !encontrou.includes(true);
