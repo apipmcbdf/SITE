@@ -12,6 +12,51 @@
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; color: #172d42; background: #f4f7fb; font-family: Inter, Arial, sans-serif; }
+
+    /* O cabeçalho compartilhado é carregado de header.html. */
+    #header-container { line-height: 1.5; }
+    #header-container header { padding: 20px; color: white; background: #003366; }
+    #header-container nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+    #header-container .logo img { display: block; height: 50px; max-width: 100%; object-fit: contain; }
+    #header-container .menu-toggle { display: none; }
+    #header-container #menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+    }
+    #header-container nav ul { margin: 0; padding: 0; list-style: none; }
+    #header-container #menu > li { position: relative; }
+    #header-container #menu a {
+      display: block;
+      padding: 8px 12px;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    #header-container #menu a:hover,
+    #header-container #menu a:focus-visible { border-radius: 4px; background: #005599; }
+    #header-container #menu a:focus-visible,
+    #header-container .menu-toggle:focus-visible { outline-color: #f5b200; }
+    #header-container #menu ul {
+      display: none;
+      position: absolute;
+      z-index: 10;
+      top: 100%;
+      left: 0;
+      min-width: 220px;
+      background: #004080;
+      box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+    }
+    #header-container #menu li:hover > ul,
+    #header-container #menu li:focus-within > ul { display: block; }
+    #header-container #menu ul a { padding: 10px 12px; font-weight: 400; }
+
     main { max-width: 760px; margin: auto; padding: clamp(24px, 6vw, 64px) 16px; }
     h1 { margin: 0 0 12px; font-size: clamp(1.7rem, 5vw, 2.5rem); color: #003366; }
     p { line-height: 1.5; }
@@ -25,6 +70,24 @@
     #resultado:not(:empty) { margin-top: 20px; padding: 12px 16px; background: #ecf4fb; border-radius: 8px; overflow-wrap: anywhere; }
     #resultado ul { padding-left: 22px; }
     #resultado li + li { margin-top: 10px; }
+
+    @media (max-width: 768px) {
+      #header-container header { padding: 12px 16px; }
+      #header-container nav { justify-content: flex-start; }
+      #header-container .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 46px;
+        padding: 0;
+        border: 1px solid rgb(255 255 255 / 55%);
+        font-size: 24px;
+      }
+      #header-container #menu { display: none; flex-direction: column; width: 100%; }
+      #header-container #menu.active { display: flex; }
+      #header-container #menu ul { position: static; min-width: 0; box-shadow: none; }
+      #header-container #menu ul a { padding-left: 22px; }
+    }
   </style>
 </head>
 <body>
@@ -51,8 +114,28 @@
       const el = document.getElementById('header-container');
       if (!el) return;
       fetch('header.html', { cache: 'no-store' })
-        .then(r => r.text())
-        .then(html => { el.innerHTML = html; })
+        .then(resposta => {
+          if (!resposta.ok) throw new Error('Falha ao carregar o cabeçalho.');
+          return resposta.text();
+        })
+        .then(html => {
+          el.innerHTML = html;
+          const menu = el.querySelector('#menu');
+          const controle = el.querySelector('.menu-toggle');
+          if (!menu || !controle) return;
+
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.className = controle.className;
+          botao.textContent = controle.textContent;
+          botao.setAttribute('aria-label', 'Menu de navegação');
+          botao.setAttribute('aria-controls', menu.id);
+          botao.setAttribute('aria-expanded', 'false');
+          botao.addEventListener('click', () => {
+            botao.setAttribute('aria-expanded', String(menu.classList.toggle('active')));
+          });
+          controle.replaceWith(botao);
+        })
         .catch(() => { el.innerHTML = '<!-- falha ao carregar header -->'; });
     })();
 
@@ -64,11 +147,6 @@
         .then(html => { el.innerHTML = html; })
         .catch(() => { el.innerHTML = '<!-- falha ao carregar footer -->'; });
     })();
-
-    function toggleMenu() {
-      var menu = document.getElementById('menu');
-      if (menu) menu.classList.toggle('active');
-    }
 
   </script>
   <script type="module">
