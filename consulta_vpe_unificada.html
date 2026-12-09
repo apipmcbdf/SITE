@@ -216,7 +216,21 @@
     const orientacao = document.getElementById('orientacao-trf1');
     const implantacao = document.getElementById('resultado-implantacao');
     const colecaoImplantacao = 'CONSULTA_VPE_IMPLANTACAO';
-    const ordensListagem = new Map([['PRIMEIRA', '1ª'], ['SEGUNDA', '2ª']]);
+    const orientacoesImplantacao = new Map([
+      ['PRIMEIRA', {
+        ordem: '1ª',
+        texto: [
+          'A implantação da VPE da 1ª listagem já foi realizada. Confira a gratificação no seu contracheque. Se ela não aparecer, fale com a APIPMCBDF.'
+        ]
+      }],
+      ['SEGUNDA', {
+        ordem: '2ª',
+        texto: [
+          'Para os 705 nomes abrangidos pela ordem judicial, a orientação da APIPMCBDF é aguardar o cumprimento pela União e acompanhar o contracheque. Para confirmar se seu nome consta nessa relação, fale com a APIPMCBDF.',
+          'Se você também tiver um processo de valores atrasados cadastrado, o número aparecerá no bloco VPE — Valores atrasados.'
+        ]
+      }]
+    ]);
     const beneficios = [
       { colecao: 'CONSULTA_VPE_NUMEROS', painel: document.getElementById('resultado-vpe') },
       { colecao: 'CONSULTA_AUX_MORADIA_NUMEROS', painel: document.getElementById('resultado-auxilio') }
@@ -246,13 +260,16 @@
       } else if (consulta.value === undefined) {
         mensagem.textContent = 'CPF não localizado nas listagens disponíveis. Para conferir seu caso, fale com a APIPMCBDF.';
       } else {
-        const ordem = ordensListagem.get(consulta.value?.listagem);
-        if (ordem) {
+        const orientacao = orientacoesImplantacao.get(consulta.value?.listagem);
+        if (orientacao) {
           mensagem.className = 'situacao-implantacao';
-          mensagem.textContent = `Seu CPF consta na ${ordem} listagem de implantação.`;
-          const orientacao = document.createElement('p');
-          orientacao.textContent = 'Confira no seu contracheque se a gratificação já foi incluída.';
-          implantacao.replaceChildren(mensagem, orientacao);
+          mensagem.textContent = `Seu CPF consta na ${orientacao.ordem} listagem de implantação.`;
+          const paragrafos = orientacao.texto.map((texto) => {
+            const paragrafo = document.createElement('p');
+            paragrafo.textContent = texto;
+            return paragrafo;
+          });
+          implantacao.replaceChildren(mensagem, ...paragrafos);
           return;
         }
         mensagem.textContent = 'Não foi possível identificar a listagem. Para conferir seu caso, fale com a APIPMCBDF.';
