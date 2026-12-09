@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Consulta de processos da VPE</title>
+  <title>Consulta de processos | APIPMCBDF</title>
   <meta name="robots" content="noindex, nofollow" />
 
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
@@ -67,9 +67,15 @@
     button { min-height: 46px; padding: 10px 18px; color: white; background: #003366; border: 0; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: .65; }
     :focus-visible { outline: 3px solid #a36200; outline-offset: 2px; }
-    #resultado:not(:empty) { margin-top: 20px; padding: 12px 16px; background: #ecf4fb; border-radius: 8px; overflow-wrap: anywhere; }
-    #resultado ul { padding-left: 22px; }
-    #resultado li + li { margin-top: 10px; }
+    .status-consulta:not(:empty) { margin-top: 16px; line-height: 1.5; }
+    .resultado-beneficio { margin-top: 16px; padding: 16px; background: #ecf4fb; border-radius: 8px; }
+    .resultado-beneficio h2 { margin: 0 0 10px; color: #003366; font-size: 1.2rem; }
+    .resultado-beneficio p { margin: 0; }
+    .resultado-beneficio ul { margin: 0; padding: 0; list-style: none; }
+    .resultado-beneficio li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+    .resultado-beneficio li + li { margin-top: 12px; }
+    .numero-processo { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+    .copiar-numero { padding-inline: 12px; }
     .orientacao-trf1 { margin-top: 20px; padding: 16px; border: 1px solid #d3dfec; border-radius: 8px; line-height: 1.5; }
     .orientacao-trf1 h2 { margin: 0 0 12px; color: #003366; font-size: 1.2rem; }
     .orientacao-trf1 ol { margin: 0; padding-left: 24px; }
@@ -99,8 +105,8 @@
 <body>
   <div id="header-container"></div>
   <main>
-    <h1>Consulta de processos da VPE</h1>
-    <p>Informe o CPF para consultar os números de processo cadastrados pela APIPMCBDF.</p>
+    <h1>Consulta de processos</h1>
+    <p>Informe o CPF para consultar seus processos de VPE e Auxílio-Moradia.</p>
     <section class="consulta-card" aria-label="Consulta por CPF">
       <form id="consulta" method="post">
         <label for="cpf">CPF</label>
@@ -111,7 +117,17 @@
         </div>
         <p id="dica-cpf">Digite somente um CPF por vez, com ou sem pontos e traço.</p>
       </form>
-      <div id="resultado" role="status" aria-live="polite"></div>
+      <div id="status-consulta" class="status-consulta" role="status"></div>
+      <div id="resultado" aria-live="polite" hidden>
+        <section class="resultado-beneficio" aria-labelledby="titulo-resultado-vpe">
+          <h2 id="titulo-resultado-vpe">VPE</h2>
+          <div id="resultado-vpe"></div>
+        </section>
+        <section class="resultado-beneficio" aria-labelledby="titulo-resultado-auxilio">
+          <h2 id="titulo-resultado-auxilio">Auxílio-Moradia</h2>
+          <div id="resultado-auxilio"></div>
+        </section>
+      </div>
       <section id="orientacao-trf1" class="orientacao-trf1" aria-labelledby="titulo-orientacao-trf1" hidden>
         <h2 id="titulo-orientacao-trf1">Como acompanhar o processo no TRF1</h2>
         <ol>
@@ -182,7 +198,12 @@
     const entrada = document.getElementById('cpf');
     const consultar = document.getElementById('consultar');
     const resultado = document.getElementById('resultado');
+    const statusConsulta = document.getElementById('status-consulta');
     const orientacao = document.getElementById('orientacao-trf1');
+    const beneficios = [
+      { colecao: 'CONSULTA_VPE_NUMEROS', painel: document.getElementById('resultado-vpe') },
+      { colecao: 'CONSULTA_AUX_MORADIA_NUMEROS', painel: document.getElementById('resultado-auxilio') }
+    ];
     const formatoCNJ = /^[0-9]{7}-[0-9]{2}\.[0-9]{4}\.[0-9]\.[0-9]{2}\.[0-9]{4}$/;
 
     function cpfValido(cpf) {
@@ -196,41 +217,74 @@
       return true;
     }
 
+    async function localizarProcessos(colecao, cpf) {
+      const registro = await getDocFromServer(doc(banco, colecao, cpf));
+      const numeros = registro.data()?.processos;
+      return Array.isArray(numeros) ? [...new Set(numeros.filter(
+        (numero) => typeof numero === 'string' && formatoCNJ.test(numero)
+      ))] : [];
+    }
+
+    function mostrarResultado(painel, consulta) {
+      if (consulta.status === 'rejected' || !consulta.value.length) {
+        const aviso = document.createElement('p');
+        aviso.textContent = consulta.status === 'rejected'
+          ? 'Não foi possível consultar agora. Tente novamente em instantes.'
+          : 'Nenhum número de processo cadastrado para este CPF.';
+        painel.replaceChildren(aviso);
+        return false;
+      }
+
+      const lista = document.createElement('ul');
+      for (const numero of consulta.value) {
+        const item = document.createElement('li');
+        const texto = document.createElement('span');
+        texto.className = 'numero-processo';
+        texto.textContent = numero;
+
+        const copiar = document.createElement('button');
+        copiar.type = 'button';
+        copiar.className = 'copiar-numero';
+        copiar.textContent = 'Copiar número';
+        copiar.setAttribute('aria-label', `Copiar número do processo ${numero}`);
+        copiar.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(numero);
+            statusConsulta.textContent = 'Número copiado.';
+          } catch {
+            statusConsulta.textContent = 'Selecione o número na tela para copiá-lo.';
+          }
+        });
+        item.append(texto, copiar);
+        lista.append(item);
+      }
+      painel.replaceChildren(lista);
+      return true;
+    }
+
     formulario.addEventListener('submit', async (evento) => {
       evento.preventDefault();
+      if (consultar.disabled) return;
+      resultado.hidden = true;
       orientacao.hidden = true;
       const valor = entrada.value.trim();
       const formatoValido = /^(?:[0-9]{11}|[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2})$/.test(valor);
       const cpf = valor.replace(/[^0-9]/g, '');
       if (!formatoValido || !cpfValido(cpf)) {
-        resultado.textContent = 'Digite um CPF válido com 11 dígitos.';
+        statusConsulta.textContent = 'Digite um CPF válido com 11 dígitos.';
         entrada.focus();
         return;
       }
       consultar.disabled = true;
-      resultado.textContent = 'Consultando…';
+      statusConsulta.textContent = 'Consultando…';
       try {
-        const registro = await getDocFromServer(doc(banco, 'CONSULTA_VPE_NUMEROS', cpf));
-        const numeros = registro.data()?.processos;
-        const validos = Array.isArray(numeros) ? [...new Set(numeros.filter(
-          (numero) => typeof numero === 'string' && formatoCNJ.test(numero)
-        ))] : [];
-        if (!validos.length) {
-          resultado.textContent = 'Nenhum número de processo foi localizado para esse CPF.';
-          return;
-        }
-        const titulo = document.createElement('strong');
-        titulo.textContent = validos.length === 1 ? 'Número de processo' : 'Números de processo';
-        const lista = document.createElement('ul');
-        for (const numero of validos) {
-          const item = document.createElement('li');
-          item.textContent = numero;
-          lista.append(item);
-        }
-        resultado.replaceChildren(titulo, lista);
-        orientacao.hidden = false;
-      } catch {
-        resultado.textContent = 'A consulta está temporariamente indisponível. Tente novamente mais tarde.';
+        const consultas = await Promise.allSettled(
+          beneficios.map(({colecao}) => localizarProcessos(colecao, cpf))
+        );
+        const encontrou = beneficios.map(({painel}, i) => mostrarResultado(painel, consultas[i]));
+        statusConsulta.textContent = '';
+        resultado.hidden = false;
+        orientacao.hidden = !encontrou.includes(true);
       } finally {
         consultar.disabled = false;
       }
