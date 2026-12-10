@@ -74,9 +74,6 @@
     .resultado-beneficio p + p { margin-top: 8px; }
     .resultado-implantacao { border-left: 4px solid #003366; }
     .resultado-implantacao .situacao-implantacao { font-size: 1.1rem; font-weight: 700; }
-    .resultado-implantacao details { margin-top: 12px; line-height: 1.5; }
-    .resultado-implantacao summary { color: #003366; cursor: pointer; font-weight: 700; }
-    .resultado-implantacao details p { margin-top: 6px; }
     .resultado-beneficio ul { margin: 0; padding: 0; list-style: none; }
     .resultado-beneficio li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
     .resultado-beneficio li + li { margin-top: 12px; }
@@ -88,6 +85,12 @@
     .orientacao-trf1 li + li { margin-top: 8px; }
     .orientacao-trf1 a { color: #003366; font-weight: 700; }
     .orientacao-trf1 p { margin: 12px 0 0; }
+    .info-card { margin-top: 20px; padding: clamp(16px, 4vw, 24px); background: white; border: 1px solid #d3dfec; border-radius: 12px; line-height: 1.5; }
+    .info-card h2 { margin: 0 0 12px; color: #003366; font-size: 1.2rem; }
+    .info-card ul { margin: 0; padding-left: 20px; }
+    .info-card li + li { margin-top: 10px; }
+    .info-card p { margin: 12px 0 0; }
+    .info-card a { color: #003366; font-weight: 700; overflow-wrap: anywhere; }
 
     @media (max-width: 768px) {
       #header-container header { padding: 12px 16px; }
@@ -112,7 +115,7 @@
   <div id="header-container"></div>
   <main>
     <h1>Consulta de processos</h1>
-    <p>Informe o CPF para consultar a listagem de implantação da VPE e os processos de atrasados da VPE e de Auxílio-Moradia.</p>
+    <p>Informe o CPF para consultar a listagem de implantação da VPE e os processos individuais da VPE e de Auxílio-Moradia.</p>
     <section class="consulta-card" aria-label="Consulta por CPF">
       <form id="consulta" method="post">
         <label for="cpf">CPF</label>
@@ -128,13 +131,9 @@
         <section class="resultado-beneficio resultado-implantacao" aria-labelledby="titulo-resultado-implantacao">
           <h2 id="titulo-resultado-implantacao">VPE — Implantação no contracheque</h2>
           <div id="resultado-implantacao"></div>
-          <details>
-            <summary>Entenda a diferença entre implantação e atrasados</summary>
-            <p>A implantação é a inclusão da gratificação da VPE no contracheque. Os atrasados são os valores de períodos anteriores, pedidos em processo separado.</p>
-          </details>
         </section>
         <section class="resultado-beneficio" aria-labelledby="titulo-resultado-vpe">
-          <h2 id="titulo-resultado-vpe">VPE — Valores atrasados</h2>
+          <h2 id="titulo-resultado-vpe">VPE — Processos individuais</h2>
           <div id="resultado-vpe"></div>
         </section>
         <section class="resultado-beneficio" aria-labelledby="titulo-resultado-auxilio">
@@ -153,6 +152,24 @@
         </ol>
         <p>Se o processo não aparecer, verifique também <strong>2º Grau – Tribunal e Turmas Recursais</strong> ou <strong>Outros Sistemas</strong>, no mesmo portal. Alguns processos têm acesso restrito.</p>
       </section>
+    </section>
+
+    <section class="info-card" aria-labelledby="titulo-prazos">
+      <h2 id="titulo-prazos">Implantação e atrasados: qual a diferença</h2>
+      <ul>
+        <li><strong>Implantação</strong> é a inclusão da VPE no contracheque. Quem ainda não recebe a VPE e não está na 1ª nem na 2ª listagem precisa de processo individual. O prazo é de 2 anos e 6 meses, contados de quando essa parte da sentença se tornar definitiva. A data exata ainda será informada.</li>
+        <li><strong>Atrasados</strong> são os valores de períodos anteriores. O prazo geral para entrar com o pedido individual terminou em 7 de dezembro de 2026.</li>
+      </ul>
+      <p>Os dois pedidos são independentes: o prazo de um não muda o prazo do outro. <a href="comunicado-amfetadf-vpe-2026-12-02.pdf" target="_blank" rel="noopener">Leia o comunicado da AMFETADF (PDF, abre em nova aba)</a>.</p>
+    </section>
+
+    <section class="info-card" aria-labelledby="titulo-contato">
+      <h2 id="titulo-contato">Fale com a APIPMCBDF</h2>
+      <ul>
+        <li>WhatsApp, somente mensagens: <a href="https://wa.me/5521968556681" target="_blank" rel="noopener">(21) 96855-6681</a></li>
+        <li>E-mail: <a href="mailto:atendimento@apipmcbdf.com.br">atendimento@apipmcbdf.com.br</a></li>
+        <li>Telefones e horário de atendimento: <a href="contato.html">página de Contato</a></li>
+      </ul>
     </section>
   </main>
   <div id="footer-container"></div>
@@ -226,14 +243,22 @@
       ['SEGUNDA', {
         ordem: '2ª',
         texto: [
-          'Para os 705 nomes abrangidos pela ordem judicial, a orientação da APIPMCBDF é aguardar o cumprimento pela União e acompanhar o contracheque. Para confirmar se seu nome consta nessa relação, fale com a APIPMCBDF.',
-          'Se você também tiver um processo de valores atrasados cadastrado, o número aparecerá no bloco VPE — Valores atrasados.'
+          'Seu nome está na ordem final de implantação da VPE. O juiz deu à União 60 dias úteis para incluir a VPE no contracheque. Esse prazo começa a contar quando o mandado for cumprido e juntado ao processo. Acompanhe seu contracheque.',
+          'Se você também tiver processo individual da VPE cadastrado, o número aparece no bloco VPE — Processos individuais, logo abaixo.'
         ]
       }]
     ]);
     const beneficios = [
-      { colecao: 'CONSULTA_VPE_NUMEROS', painel: document.getElementById('resultado-vpe') },
-      { colecao: 'CONSULTA_AUX_MORADIA_NUMEROS', painel: document.getElementById('resultado-auxilio') }
+      {
+        colecao: 'CONSULTA_VPE_NUMEROS',
+        painel: document.getElementById('resultado-vpe'),
+        semProcesso: 'Ainda não há processo individual da VPE cadastrado para este CPF. Se você entregou documentos à APIPMCBDF, o número pode ainda não ter sido lançado nesta consulta. Em caso de dúvida, fale com a APIPMCBDF.'
+      },
+      {
+        colecao: 'CONSULTA_AUX_MORADIA_NUMEROS',
+        painel: document.getElementById('resultado-auxilio'),
+        semProcesso: 'Nenhum processo de Auxílio-Moradia cadastrado para este CPF.'
+      }
     ];
     const formatoCNJ = /^[0-9]{7}-[0-9]{2}\.[0-9]{4}\.[0-9]\.[0-9]{2}\.[0-9]{4}$/;
 
@@ -258,7 +283,11 @@
       if (consulta.status === 'rejected') {
         mensagem.textContent = 'Não foi possível consultar a listagem agora. Tente novamente em instantes.';
       } else if (consulta.value === undefined) {
-        mensagem.textContent = 'CPF não localizado nas listagens disponíveis. Para conferir seu caso, fale com a APIPMCBDF.';
+        mensagem.textContent = 'Seu CPF não está na 1ª nem na 2ª listagem de implantação.';
+        const explicacao = document.createElement('p');
+        explicacao.textContent = 'Se você já recebe a VPE, não precisa fazer nada sobre a implantação. Se ainda não recebe, a implantação depende de processo individual. Se a APIPMCBDF já entrou com o seu, o número aparece no bloco VPE — Processos individuais, logo abaixo.';
+        implantacao.replaceChildren(mensagem, explicacao);
+        return;
       } else {
         const orientacao = orientacoesImplantacao.get(consulta.value?.listagem);
         if (orientacao) {
@@ -277,7 +306,7 @@
       implantacao.replaceChildren(mensagem);
     }
 
-    function mostrarProcessos(painel, consulta) {
+    function mostrarProcessos({ painel, semProcesso }, consulta) {
       const numeros = consulta.value?.processos;
       const validos = Array.isArray(numeros) ? [...new Set(numeros.filter(
         (numero) => typeof numero === 'string' && formatoCNJ.test(numero)
@@ -286,7 +315,7 @@
         const aviso = document.createElement('p');
         aviso.textContent = consulta.status === 'rejected'
           ? 'Não foi possível consultar agora. Tente novamente em instantes.'
-          : 'Nenhum número de processo cadastrado para este CPF.';
+          : semProcesso;
         painel.replaceChildren(aviso);
         return false;
       }
@@ -339,7 +368,7 @@
           ...beneficios.map(({colecao}) => localizarRegistro(colecao, cpf))
         ]);
         mostrarImplantacao(consultaImplantacao);
-        const encontrou = beneficios.map(({painel}, i) => mostrarProcessos(painel, consultasProcessos[i]));
+        const encontrou = beneficios.map((beneficio, i) => mostrarProcessos(beneficio, consultasProcessos[i]));
         statusConsulta.textContent = '';
         resultado.hidden = false;
         orientacao.hidden = !encontrou.includes(true);
