@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ação da VPE: entenda a nova decisão judicial | APIPMCBDF</title>
+  <meta name="description" content="Resumo da nova decisão na ação coletiva da VPE: fim da fase coletiva, prazo dos atrasados encerrado em 07/12/2026, implantação para a lista de 705 nomes e regras para processos individuais."/>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: #172d42; background: #f4f7fb; font-family: Inter, Arial, sans-serif; }
+
+    /* O cabeçalho compartilhado é carregado de header.html. */
+    #header-container { line-height: 1.5; }
+    #header-container header { padding: 20px; color: white; background: #003366; }
+    #header-container nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+    }
+    #header-container .logo img { display: block; height: 50px; max-width: 100%; object-fit: contain; }
+    #header-container .menu-toggle { display: none; }
+    #header-container #menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+    }
+    #header-container nav ul { margin: 0; padding: 0; list-style: none; }
+    #header-container #menu > li { position: relative; }
+    #header-container #menu a {
+      display: block;
+      padding: 8px 12px;
+      color: white;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    #header-container #menu a:hover,
+    #header-container #menu a:focus-visible { border-radius: 4px; background: #005599; }
+    #header-container #menu a:focus-visible,
+    #header-container .menu-toggle:focus-visible { outline-color: #f5b200; }
+    #header-container #menu ul {
+      display: none;
+      position: absolute;
+      z-index: 10;
+      top: 100%;
+      left: 0;
+      min-width: 220px;
+      background: #004080;
+      box-shadow: 0 4px 8px rgb(0 0 0 / 20%);
+    }
+    #header-container #menu li:hover > ul,
+    #header-container #menu li:focus-within > ul { display: block; }
+    #header-container #menu ul a { padding: 10px 12px; font-weight: 400; }
+
+    main { max-width: 760px; margin: auto; padding: clamp(24px, 6vw, 64px) 16px; }
+    :focus-visible { outline: 3px solid #a36200; outline-offset: 2px; }
+    p { line-height: 1.6; }
+
+    .topo-noticia { margin-bottom: 24px; }
+    .selo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      color: #003366;
+      background: #fff4d1;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+    h1 { margin: 0 0 12px; color: #003366; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; }
+    .linha-fina { margin: 0 0 14px; font-size: 1.15rem; color: #2c4359; }
+    .dados-processo { margin: 0; color: #4b5f73; font-size: .95rem; }
+
+    .indice { margin-top: 20px; padding: 16px 20px; background: white; border: 1px solid #d3dfec; border-radius: 12px; }
+    .indice h2 { margin: 0 0 8px; color: #003366; font-size: 1rem; }
+    .indice ol { margin: 0; padding-left: 22px; line-height: 1.7; }
+    .indice a { color: #003366; font-weight: 600; }
+
+    .info-card {
+      margin-top: 20px;
+      padding: clamp(16px, 4vw, 26px);
+      background: white;
+      border: 1px solid #d3dfec;
+      border-radius: 12px;
+      line-height: 1.6;
+      scroll-margin-top: 16px;
+    }
+    .info-card h2 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: #003366;
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+    .info-card h2 i { flex: none; color: #b8860b; }
+    .info-card p { margin: 0 0 12px; }
+    .info-card p:last-child { margin-bottom: 0; }
+    .info-card ul { margin: 0; padding-left: 20px; }
+    .info-card li + li { margin-top: 10px; }
+    .info-card a { color: #003366; font-weight: 700; overflow-wrap: anywhere; }
+
+    .destaque { margin: 0 0 12px; padding: 14px 16px; border-left: 4px solid #003366; border-radius: 8px; background: #ecf4fb; font-weight: 600; }
+    .destaque-verde { border-left-color: #1f7a4d; background: #e9f6ef; }
+    .alerta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: white;
+      background: #8b1e2d;
+      font-weight: 700;
+    }
+    .alerta-verde { background: #1f7a4d; }
+
+    .numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 0; }
+    .numero { padding: 14px; border: 1px solid #d3dfec; border-radius: 10px; background: #f8fafc; }
+    .numero strong { display: block; color: #003366; font-size: 1.2rem; }
+    .numero span { display: block; margin-top: 4px; font-size: .95rem; color: #2c4359; }
+
+    .aviso-recesso { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #fff4d1; }
+
+    @media (max-width: 520px) {
+      .numeros { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      #header-container header { padding: 12px 16px; }
+      #header-container nav { justify-content: flex-start; }
+      #header-container .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 46px;
+        padding: 0;
+        color: white;
+        background: transparent;
+        border: 1px solid rgb(255 255 255 / 55%);
+        border-radius: 8px;
+        font-size: 24px;
+        min-height: 46px;
+        cursor: pointer;
+      }
+      #header-container #menu { display: none; flex-direction: column; width: 100%; }
+      #header-container #menu.active { display: flex; }
+      #header-container #menu ul { position: static; min-width: 0; box-shadow: none; }
+      #header-container #menu ul a { padding-left: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="header-container"></div>
+
+  <main>
+    <div class="topo-noticia">
+      <p class="selo"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Comunicado aos associados</p>
+      <h1>Ação da VPE: entenda a nova decisão judicial</h1>
+      <p class="linha-fina">O que mudou no processo coletivo, o fim do prazo dos atrasados e o que continua valendo para os associados.</p>
+      <p class="dados-processo">Processo nº 0033179-61.2008.4.01.3400 – 3ª Vara Federal Cível do DF<br>Publicado em 10/12/2026</p>
+    </div>
+
+    <p>A APIPMCBDF informa aos associados as últimas decisões na ação coletiva da VPE. Abaixo, um resumo do que mudou e do que cada um precisa saber.</p>
+
+    <nav class="indice" aria-labelledby="titulo-indice">
+      <h2 id="titulo-indice">Nesta página</h2>
+      <ol>
+        <li><a href="#fim-fase-coletiva">Fim da fase coletiva</a></li>
+        <li><a href="#pedidos-independentes">Implantação e atrasados são independentes</a></li>
+        <li><a href="#atrasados">Atrasados: prazo encerrado</a></li>
+        <li><a href="#lista-705">Implantação: lista final de 705 nomes</a></li>
+        <li><a href="#fora-da-lista">Implantação: quem ficou de fora</a></li>
+        <li><a href="#processo-individual">Atenção no processo individual</a></li>
+        <li><a href="#herdeiros">Herdeiros de associado falecido</a></li>
+        <li><a href="#contato">Acompanhe seu processo</a></li>
+      </ol>
+    </nav>
+
+    <section id="fim-fase-coletiva" class="info-card" aria-labelledby="titulo-fim-fase-coletiva">
+      <h2 id="titulo-fim-fase-coletiva"><i class="fa-solid fa-users" aria-hidden="true"></i> 1. Fim da fase coletiva: ninguém perdeu o direito</h2>
+      <p>Na sentença de 15/10/2026, o juiz encerrou o andamento coletivo da ação da VPE.</p>
+      <p class="destaque">Isso não significa perda do direito. O direito reconhecido na Justiça continua valendo.</p>
+      <ul>
+        <li>Para quem já teve a VPE implantada e comprovada no processo, essa etapa já foi cumprida.</li>
+        <li>A partir de agora, qualquer pedido, seja de implantação ou de atrasados, deve ser feito em <strong>processo individual</strong>, separado por associado.</li>
+      </ul>
+    </section>
+
+    <section id="pedidos-independentes" class="info-card" aria-labelledby="titulo-pedidos-independentes">
+      <h2 id="titulo-pedidos-independentes"><i class="fa-solid fa-code-compare" aria-hidden="true"></i> 2. Implantação e atrasados são pedidos independentes</h2>
+      <p>A Justiça definiu que os dois pedidos são totalmente independentes. O prazo de um não aumenta, não suspende e não reabre o prazo do outro.</p>
+      <ul>
+        <li><strong>Atrasados (obrigação de pagar):</strong> é o recebimento dos valores vencidos no passado.</li>
+        <li><strong>Implantação (obrigação de fazer):</strong> é a inclusão da VPE no contracheque atual.</li>
+      </ul>
+    </section>
+
+    <section id="atrasados" class="info-card" aria-labelledby="titulo-atrasados">
+      <h2 id="titulo-atrasados"><i class="fa-solid fa-calendar-xmark" aria-hidden="true"></i> 3. Atrasados: prazo encerrado em 07/12/2026</h2>
+      <p class="alerta"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Prazo encerrado (07/12/2026)</p>
+      <p>O prazo final para entrar com o pedido individual dos atrasados terminou em <strong>07/12/2026</strong>. Na decisão de 26/11/2026, essa data foi confirmada como limite geral. Situações pessoais específicas ficam de fora dessa regra e serão analisadas em cada processo.</p>
+      <ul>
+        <li><strong>Quem já tinha processo individual ou entrou com ele dentro do prazo:</strong> o processo segue normalmente.</li>
+        <li><strong>Quem não entrou até 07/12/2026:</strong> em regra, o pedido dos atrasados prescreveu.</li>
+      </ul>
+      <p class="destaque destaque-verde" style="margin-top: 14px;">Mesmo assim, o associado continua com o direito à implantação da VPE no contracheque.</p>
+    </section>
+
+    <section id="lista-705" class="info-card" aria-labelledby="titulo-lista-705">
+      <h2 id="titulo-lista-705"><i class="fa-solid fa-list-check" aria-hidden="true"></i> 4. Implantação: quem está na lista final (705 nomes)</h2>
+      <p class="alerta alerta-verde"><i class="fa-solid fa-gavel" aria-hidden="true"></i> Ordem judicial em andamento</p>
+      <p>Quem está na última lista aprovada na ordem judicial, de 705 nomes, <strong>não precisa abrir novo processo de implantação</strong>. Basta aguardar o cumprimento direto pela União.</p>
+      <p>Na decisão de 26/11/2026, o juiz fixou:</p>
+      <div class="numeros">
+        <div class="numero">
+          <strong><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> 60 dias úteis</strong>
+          <span>contados depois da intimação formal da União, para implantar a VPE no contracheque ou comprovar algum impedimento documental.</span>
+        </div>
+        <div class="numero">
+          <strong><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> R$ 10.000,00 por dia</strong>
+          <span>de multa, para cada beneficiário, se a ordem não for cumprida sem justificativa comprovada.</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="fora-da-lista" class="info-card" aria-labelledby="titulo-fora-da-lista">
+      <h2 id="titulo-fora-da-lista"><i class="fa-solid fa-file-signature" aria-hidden="true"></i> 5. Implantação: quem ficou de fora da lista</h2>
+      <p>A Justiça não aceitou incluir novas listas no processo coletivo, e isso vale também para os 141 nomes apresentados em outubro/2026. Quem ficou fora dos 705 deverá pedir a implantação em <strong>processo individual</strong>, usando os documentos já enviados.</p>
+      <p>O prazo para esse pedido é de <strong>2 anos e 6 meses</strong>. Ele só começa a contar depois que a sentença se tornar definitiva (trânsito em julgado).</p>
+      <p class="destaque"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> E se a VPE for cortada depois de implantada? Se a VPE for retirada indevidamente no futuro, o prazo para pedir o restabelecimento em ação individual só começa a contar a partir da data do corte.</p>
+    </section>
+
+    <section id="processo-individual" class="info-card" aria-labelledby="titulo-processo-individual">
+      <h2 id="titulo-processo-individual"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> 6. Atenção para quem tem processo individual</h2>
+      <ul>
+        <li><strong>Sem duplicidade:</strong> é obrigatório informar todos os processos anteriores ou ligados à VPE em seu nome, até os conduzidos por outros advogados. Também é preciso assinar uma declaração de que não existe outra execução igual em andamento.</li>
+        <li><strong>Documentos e honorários:</strong> é preciso assinar o termo de adesão individual (Silveira Cruz Advogados) e manter organizados as fichas financeiras e os contracheques do SouGov.</li>
+      </ul>
+    </section>
+
+    <section id="herdeiros" class="info-card" aria-labelledby="titulo-herdeiros">
+      <h2 id="titulo-herdeiros"><i class="fa-solid fa-people-roof" aria-hidden="true"></i> 7. Herdeiros de associado falecido</h2>
+      <p>Os herdeiros devem verificar se o associado falecido já tinha processo individual de cobrança dos atrasados.</p>
+      <ul>
+        <li><strong>Se havia processo:</strong> a habilitação dos herdeiros deve ser pedida nesse mesmo processo, para receber os valores devidos até a data do falecimento.</li>
+        <li><strong>Se não havia processo:</strong> o prazo geral para entrar com novo pedido terminou em 07/12/2026. Com o falecimento, também não há implantação no contracheque.</li>
+      </ul>
+    </section>
+
+    <section id="contato" class="info-card" aria-labelledby="titulo-contato">
+      <h2 id="titulo-contato"><i class="fa-solid fa-headset" aria-hidden="true"></i> Acompanhe seu processo ou tire dúvidas</h2>
+      <p>Já tem processo individual ou entregou sua documentação dentro do prazo? Consulte o número do seu processo na <a href="consulta_vpe_unificada.html">página de Consultas</a> ou fale com a APIPMCBDF:</p>
+      <ul>
+        <li>WhatsApp, somente mensagens: <a href="https://wa.me/5521968556681" target="_blank" rel="noopener">(21) 96855-6681</a></li>
+        <li>E-mail: <a href="mailto:atendimento@apipmcbdf.com.br">atendimento@apipmcbdf.com.br</a></li>
+        <li>Telefones e horário de atendimento: <a href="contato.html">página de Contato</a></li>
+      </ul>
+      <p id="aviso-recesso" class="aviso-recesso"><strong>Recesso de fim de ano:</strong> a APIPMCBDF está em recesso de 10/12/2026 a 03/01/2027. O atendimento volta ao normal em 04/01/2027.</p>
+    </section>
+  </main>
+
+  <div id="footer-container"></div>
+
+  <script>
+    // O aviso do recesso deixa de aparecer quando o atendimento volta, em 04/01/2027.
+    (function esconderRecesso(){
+      const aviso = document.getElementById('aviso-recesso');
+      if (aviso && Date.now() >= Date.parse('2027-01-04T00:00:00-03:00')) aviso.hidden = true;
+    })();
+
+    (function loadHeader(){
+      const el = document.getElementById('header-container');
+      if (!el) return;
+      fetch('header.html', { cache: 'no-store' })
+        .then(resposta => {
+          if (!resposta.ok) throw new Error('Falha ao carregar o cabeçalho.');
+          return resposta.text();
+        })
+        .then(html => {
+          el.innerHTML = html;
+          const menu = el.querySelector('#menu');
+          const controle = el.querySelector('.menu-toggle');
+          if (!menu || !controle) return;
+          const botao = document.createElement('button');
+          botao.type = 'button';
+          botao.className = controle.className;
+          botao.textContent = controle.textContent;
+          botao.setAttribute('aria-label', 'Menu de navegação');
+          botao.setAttribute('aria-controls', menu.id);
+          botao.setAttribute('aria-expanded', 'false');
+          botao.addEventListener('click', () => {
+            botao.setAttribute('aria-expanded', String(menu.classList.toggle('active')));
+          });
+          controle.replaceWith(botao);
+        })
+        .catch(() => { el.innerHTML = '<!-- falha ao carregar header -->'; });
+    })();
+
+    (function loadFooter(){
+      const el = document.getElementById('footer-container');
+      if (!el) return;
+      fetch('footer.html', { cache: 'no-store' })
+        .then(r => r.text())
+        .then(html => { el.innerHTML = html; })
+        .catch(() => { el.innerHTML = '<!-- falha ao carregar footer -->'; });
+    })();
+  </script>
+</body>
+</html>

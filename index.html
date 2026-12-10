@@ -275,9 +275,24 @@
 
     .quick-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 24px;
       margin-top: 32px;
+    }
+
+    .quick-card.quick-card-destaque {
+      border: 2px solid var(--amarelo-destaque);
+    }
+
+    .quick-card.quick-card-destaque i {
+      background-color: var(--amarelo-destaque);
+      color: var(--azul-principal);
+    }
+
+    @media (max-width: 1100px) {
+      .quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     .quick-card {
@@ -505,6 +520,12 @@
       <p class="section-text">Encontre rapidamente os principais serviços disponíveis no site.</p>
 
       <div class="quick-grid">
+        <a href="vpe-nova-decisao.html" class="quick-card quick-card-destaque" aria-label="Entenda a nova decisão da VPE">
+          <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+          <span>Nova decisão da VPE</span>
+          <small>Entenda o que mudou na ação e o que continua valendo.</small>
+        </a>
+
         <a href="consulta_vpe_unificada.html" class="quick-card" aria-label="Consultar documentos">
           <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i>
           <span>Consultar Documentos</span>
